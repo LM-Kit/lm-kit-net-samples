@@ -29,6 +29,9 @@ namespace tool_calling_assistant
             return true;
         }
 
+        static readonly ModelCard QwenMoe = ModelCard.GetPredefinedModelCardByModelID("qwen4:35b-a3b")
+            ?? ModelCard.GetPredefinedModelCardByModelID("qwen3.6:35b-a3b");
+
         static LM LoadModel(string input)
         {
             string? modelId = input?.Trim() switch
@@ -38,7 +41,7 @@ namespace tool_calling_assistant
                 "2" => "gptoss:20b",
                 "3" => "glm4.7-flash",
                 "4" => "qwen3.8:27b",
-                "5" => "qwen3.6:35b-a3b",
+                "5" => QwenMoe.ModelID,
                 "6" => "magistral-small1.2",
                 "7" => "granite4-h:7b",
                 "8" => "gemma4:26b-a4b",
@@ -67,7 +70,7 @@ namespace tool_calling_assistant
             Console.WriteLine("2 - OpenAI GPT OSS 20B          (~16 GB VRAM)");
             Console.WriteLine("3 - Z.ai GLM 4.7 Flash 30B      (~18 GB VRAM)");
             Console.WriteLine("4 - Alibaba Qwen 3.8 27B        (~18 GB VRAM)");
-            Console.WriteLine("5 - Alibaba Qwen 3.6 35B-A3B    (~22 GB VRAM)");
+            Console.WriteLine($"5 - {QwenMoe.ModelName} ({QwenMoe.FileSize / (double)(1L << 30):0.#} GiB archive)");
             Console.WriteLine("6 - Mistral Magistral Small 1.2 (~15 GB VRAM)");
             Console.WriteLine("7 - IBM Granite 4 Tiny 7B       (~6 GB VRAM)");
             Console.WriteLine("8 - Google Gemma 4 26B-A4B     (~18 GB VRAM)");

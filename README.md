@@ -39,6 +39,8 @@ Each sample:
 
 No license key, no signup, no configuration. When you're ready to build your own app, grab a [free Community Edition license](https://lm-kit.com/products/community-edition/).
 
+The multi-turn chat, tool calling, and image chat samples offer Qwen4 35B-A3B when the installed SDK includes `qwen4:35b-a3b`. With this repository's pinned SDK version, those menus offer Qwen 3.6 35B-A3B. [Qwen4 model card](https://huggingface.co/lm-kit/qwen4-35b-a3b-lmk)
+
 ## Hardware
 
 LM-Kit auto-selects the best backend at startup. You don't configure anything.
