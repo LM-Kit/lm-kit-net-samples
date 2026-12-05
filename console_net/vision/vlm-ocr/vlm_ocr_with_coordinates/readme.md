@@ -18,7 +18,7 @@ A demo for extracting positioned regions from images and documents using LM-Kit.
 
 - .NET 8.0 or later
 - LM-Kit.NET SDK
-- Sufficient VRAM for the selected model (~1 GB for PaddleOCR VL 1.6, ~2 GB for Infinity-Parser2 Flash or LightOnOCR 3 0.8B, ~5 GB for LightOnOCR 3 4B)
+- Sufficient VRAM for the selected model (~1 GB for PaddleOCR VL 1.8, ~2 GB for Infinity-Parser2 Flash or LightOnOCR 3 0.8B, ~5 GB for LightOnOCR 3 4B)
 
 ## Usage
 

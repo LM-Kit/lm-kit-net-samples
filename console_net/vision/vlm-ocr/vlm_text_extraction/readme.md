@@ -19,7 +19,7 @@ A demo for extracting plain text from images and documents using LM-Kit.NET visi
 ## Usage
 
 1. Run the application
-2. Select a vision-language model (PaddleOCR VL 0.9B is the recommended default)
+2. Select a vision-language model (`paddleocr-vl-1.8:0.9b` is the recommended default)
 3. Enter the path to an image or document file
 4. If using PaddleOCR VL, select the OCR task mode
 5. View the extracted text output

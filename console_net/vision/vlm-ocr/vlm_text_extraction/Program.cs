@@ -30,7 +30,7 @@ namespace vlm_ocr
 
             Console.Clear();
             Console.WriteLine("Please select the model you want to use:\n");
-            Console.WriteLine("0 - PaddlePaddle PaddleOCR VL 1.6 0.9B  (~1 GB VRAM) (recommended)");
+            Console.WriteLine("0 - PaddlePaddle PaddleOCR VL 1.8 0.9B  (~1 GB VRAM) (recommended)");
             Console.WriteLine("1 - Z.ai GLM-OCR 0.9B                   (~1 GB VRAM)");
             Console.WriteLine("2 - LightOn LightOnOCR 3 0.8B           (~2 GB VRAM)");
             Console.WriteLine("3 - LightOn LightOnOCR 3 4B              (~5 GB VRAM)");
@@ -178,7 +178,7 @@ namespace vlm_ocr
         {
             string? modelId = input switch
             {
-                "0" => "paddleocr-vl-1.6:0.9b",
+                "0" => OcrSampleModel.PaddleOcrId,
                 "1" => "glm-ocr",
                 "2" => "lightonocr-3:0.8b",
                 "3" => "lightonocr-3:4b",
@@ -198,7 +198,7 @@ namespace vlm_ocr
 
             if (modelId != null)
             {
-                return LM.LoadFromModelID(
+                return OcrSampleModel.Load(
                     modelId,
                     downloadingProgress: OnDownloadProgress,
                     loadingProgress: OnLoadProgress);

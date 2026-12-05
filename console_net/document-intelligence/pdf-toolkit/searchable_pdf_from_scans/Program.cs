@@ -21,7 +21,7 @@ namespace searchable_pdf_from_scans
 
             string modelId = PromptModel();
             Console.WriteLine($"Loading {modelId} ...");
-            using LM ocrModel = LM.LoadFromModelID(modelId,
+            using LM ocrModel = OcrSampleModel.Load(modelId,
                 downloadingProgress: OnDownloadProgress,
                 loadingProgress: OnLoadProgress);
             Console.WriteLine();
@@ -63,7 +63,7 @@ namespace searchable_pdf_from_scans
         static string PromptModel()
         {
             Console.WriteLine("Pick a VLM-OCR model:");
-            Console.WriteLine("  1  paddleocr-vl-1.6:0.9b   (fast, low-VRAM, default)");
+            Console.WriteLine("  1  paddleocr-vl-1.8:0.9b   (fast, low-VRAM, default)");
             Console.WriteLine("  2  glm-ocr             (higher accuracy)");
             Console.WriteLine("  3  lightonocr-3:0.8b   (balanced)");
             Console.WriteLine("  4  lightonocr-3:4b     (most accurate LightOnOCR)");
@@ -74,7 +74,7 @@ namespace searchable_pdf_from_scans
                 "2" => "glm-ocr",
                 "3" => "lightonocr-3:0.8b",
                 "4" => "lightonocr-3:4b",
-                _ => "paddleocr-vl-1.6:0.9b",
+                _ => OcrSampleModel.PaddleOcrId,
             };
         }
 

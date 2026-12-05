@@ -9,4 +9,8 @@
 		<PackageReference Include="LM-Kit.NET" Version="2026.10.7" />
 		<PackageReference Include="LM-Kit.NET.Backend.Cuda13.Windows" Version="2026.10.7" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\..\..\shared\OcrSampleModel.cs" Link="OcrSampleModel.cs" />
+  </ItemGroup>
+
 </Project>

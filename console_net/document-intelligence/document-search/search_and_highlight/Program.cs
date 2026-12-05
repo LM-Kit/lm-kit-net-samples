@@ -275,8 +275,8 @@ namespace search_and_highlight
 
             if (ocrChoice == "1")
             {
-                LM model = LM.LoadFromModelID(
-                    "paddleocr-vl-1.6:0.9b",
+                LM model = OcrSampleModel.Load(
+                    OcrSampleModel.PaddleOcrId,
                     downloadingProgress: OnDownloadProgress,
                     loadingProgress: OnLoadProgress);
 
