@@ -99,7 +99,7 @@ File.WriteAllText("report.md", result.Markdown);
 | 7 | Alibaba Qwen 3.5 9B | ~7 GB |
 | 8 | Google Gemma 4 E4B | ~6 GB |
 | 9 | Alibaba Qwen 3.8 27B | ~18 GB |
-| 10 | Alibaba Qwen 3.6 35B-A3B | ~22 GB |
+| 10 | Alibaba Qwen4 35B-A3B | ~32 GiB |
 | 11 | Mistral Ministral 3 8B | ~6.5 GB |
 | 12 | Google Gemma 4 26B-A4B | ~18 GB |
 

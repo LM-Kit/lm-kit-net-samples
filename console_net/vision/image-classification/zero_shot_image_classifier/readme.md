@@ -1,6 +1,6 @@
 # Photo Auto-Sorter (Zero-Shot)
 
-Interactive console app that classifies images into a caller-defined category list, then copies or moves each image into the matching per-category folder. Built on LM-Kit.NET's `Categorization` engine — a deterministic classifier with `Confidence`, not a free-form VLM prompt.
+Interactive console app that classifies images into a caller-defined category list, then copies or moves each image into the matching per-category folder. Built on LM-Kit.NET's `Categorization` engine: a deterministic classifier with `Confidence`, not a free-form VLM prompt.
 
 ## What it shows
 
@@ -26,4 +26,4 @@ Pick a vision model, pick a mode, follow the prompts. No command-line arguments.
 
 ## Where this fits
 
-VLMs *can* describe an image freely, but a triage / archive pipeline wants a deterministic verdict against a fixed taxonomy. `Categorization` does exactly that and returns a confidence the team can threshold on. This demo turns those per-image verdicts into an actual on-disk reorganisation — including an audit manifest and an `_uncertain/` bucket for the low-confidence cases.
+VLMs *can* describe an image freely, but a triage / archive pipeline wants a deterministic verdict against a fixed taxonomy. `Categorization` does exactly that and returns a confidence the team can threshold on. This demo turns those per-image verdicts into an actual on-disk reorganisation, including an audit manifest and an `_uncertain/` bucket for the low-confidence cases.

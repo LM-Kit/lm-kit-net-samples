@@ -15,8 +15,8 @@ Interactive console app that classifies a batch of customer reviews, segments th
   - Per-source table sorted by negative rate.
   - Top 5 strongest negatives for review.
 - Optional CSV export after a batch:
-  - `<name>_classified.csv` — one row per review with category + confidence.
-  - `<name>_summary.csv` — one row per segment with totals and negative rate.
+  - `<name>_classified.csv`: one row per review with category + confidence.
+  - `<name>_summary.csv`: one row per segment with totals and negative rate.
 
 ## Run
 

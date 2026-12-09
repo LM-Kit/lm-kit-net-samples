@@ -18,6 +18,8 @@ A demo for stateless question-answering using LM-Kit.NET. Each prompt is handled
 
 ## Usage
 
+Select **9** for OpenBMB MiniCPM5 15B-A2.5B (`minicpm5:15b-a2.5b`). The demo uses the publisher sampling defaults for this model and displays its reasoning separately in blue.
+
 1. Run the application
 2. Select a language model
 3. Enter prompts and receive responses

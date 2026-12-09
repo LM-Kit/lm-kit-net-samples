@@ -23,7 +23,7 @@ namespace text_summarizer
             Console.WriteLine("  4 - OpenAI GPT OSS 20B           (~16 GB VRAM)");
             Console.WriteLine("  5 - Z.ai GLM 4.7 Flash 30B      (~18 GB VRAM)");
             Console.WriteLine("  6 - Alibaba Qwen 3.8 27B         (~18 GB VRAM)");
-            Console.WriteLine("  7 - Alibaba Qwen 3.6 35B-A3B     (~22 GB VRAM)");
+            Console.WriteLine("  7 - Alibaba Qwen4 35B-A3B     (~32 GiB weights)");
             Console.WriteLine("  8 - Alibaba Qwen 3.5 0.8B         (~1 GB VRAM)");
             Console.WriteLine("  8 - Meta Llama 3.2 1B            (~1 GB VRAM)");
             Console.Write("\n  Or enter a custom model URI\n\n> ");
@@ -91,7 +91,7 @@ namespace text_summarizer
                 "4" => "gptoss:20b",
                 "5" => "glm4.7-flash",
                 "6" => "qwen3.8:27b",
-                "7" => "qwen3.5:0.8b",
+                "7" => "qwen4:35b-a3b",
                 "8" => "llama3.2:1b",
                 _ => null
             };

@@ -1,0 +1,4 @@
+Invoice DEMO-271
+Issuer: Demo Paper Supply
+Date: 2026-11-21
+Total: 120.00 EUR

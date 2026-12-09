@@ -5,7 +5,7 @@ Interactive console app that produces transparent-background PNGs from input ima
 ## What it shows
 
 - `LM.LoadFromModelID("u2net")` for the segmentation model.
-- `LMKit.Segmentation.BackgroundDetection(model)` engine.
+- `LMKit.Vision.BackgroundDetection(model)` engine.
 - `BackgroundDetection.RemoveBackground(ImageBuffer)` synchronous API (`RemoveBackgroundAsync` also exists).
 - `ImageBuffer.LoadAsRGB(path)` to read, `SaveAsPng(path)` to write.
 - Two interactive modes from a menu:

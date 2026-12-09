@@ -18,7 +18,7 @@ namespace page_layout_inspector
             WriteHeader();
 
             Console.WriteLine("Loading paddleocr-vl-1.8:0.9b ...");
-            using LM model = OcrSampleModel.Load(OcrSampleModel.PaddleOcrId,
+            using LM model = LM.LoadFromModelID("paddleocr-vl-1.8:0.9b",
                 downloadingProgress: OnDownloadProgress,
                 loadingProgress: OnLoadProgress);
             Console.WriteLine();

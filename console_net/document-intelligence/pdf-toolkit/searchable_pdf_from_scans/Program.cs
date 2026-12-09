@@ -21,7 +21,7 @@ namespace searchable_pdf_from_scans
 
             string modelId = PromptModel();
             Console.WriteLine($"Loading {modelId} ...");
-            using LM ocrModel = OcrSampleModel.Load(modelId,
+            using LM ocrModel = LM.LoadFromModelID(modelId,
                 downloadingProgress: OnDownloadProgress,
                 loadingProgress: OnLoadProgress);
             Console.WriteLine();
@@ -74,7 +74,7 @@ namespace searchable_pdf_from_scans
                 "2" => "glm-ocr",
                 "3" => "lightonocr-3:0.8b",
                 "4" => "lightonocr-3:4b",
-                _ => OcrSampleModel.PaddleOcrId,
+                _ => "paddleocr-vl-1.8:0.9b",
             };
         }
 

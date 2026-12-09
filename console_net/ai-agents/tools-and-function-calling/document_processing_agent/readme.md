@@ -109,8 +109,8 @@ Type a document processing task, or 'q' to quit.
 You: Extract pages 1-3 from 'report.pdf' into 'summary.pdf', then get the text from page 1
 
 Processing...
-  │ Tool: pdf_split({"operation":"split","inputPath":"report.pdf","outputPath":"summary.pdf","pageRa...)
-  │ Tool: document_text({"operation":"extract","filePath":"report.pdf","pageRange":"1"})
+  │ Tool: pdf_split({"operation":"split","input_path":"report.pdf","output_path":"summary.pdf","pageRa...)
+  │ Tool: document_text({"operation":"extract","file_path":"report.pdf","page_range":"1"})
 
 Assistant: Done. I extracted pages 1-3 from 'report.pdf' into 'summary.pdf' (3 pages).
 
@@ -121,8 +121,8 @@ The text from page 1 reads:
 You: Now deskew 'scan_001.png' and run OCR on it
 
 Processing...
-  │ Tool: image_deskew({"operation":"deskew","inputPath":"scan_001.png","outputPath":"scan_001_deske...)
-  │ Tool: ocr({"operation":"recognize","imagePath":"scan_001_deskewed.png","language":"eng"})
+  │ Tool: image_deskew({"operation":"deskew","input_path":"scan_001.png","output_path":"scan_001_deske...)
+  │ Tool: ocr({"operation":"recognize","image_path":"scan_001_deskewed.png","language":"eng"})
 
 Assistant: I deskewed 'scan_001.png' (corrected 1.8° rotation) and saved the result as 'scan_001_deskewed.png'. OCR extracted the following text:
 

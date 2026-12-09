@@ -1,0 +1,67 @@
+{
+  "id": "document-intake",
+  "title": "Document intake",
+  "summary": "Files dropped in a folder are read, their values extracted, the uncertain ones checked by a person beside the document, and the record sent to your system.",
+  "inputs": [
+    { "name": "base_url", "label": "Records API URL", "help": "The address of the API that receives each document's record, without a trailing slash; the tool posts to /records beneath it.", "placeholder": "https://erp.example.com/api" },
+    { "name": "authorization", "label": "Authorization header", "help": "What the API expects in the Authorization header: a bearer token, or Basic and the encoded key. Sealed in the store and never shown again.", "placeholder": "Bearer ...", "secret": true }
+  ],
+  "tools": [
+    {
+      "name": "records_create",
+      "description": "Sends the values read from one document to the records API, with the document's name, and returns the record's id.",
+      "method": "POST",
+      "url": "{{base_url}}/records",
+      "headers": { "Authorization": "{{authorization}}" },
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "document": { "type": "string", "description": "The name of the document the values were read from." },
+          "fields": { "type": "object", "description": "The values read from the document." }
+        },
+        "required": ["document", "fields"]
+      }
+    }
+  ],
+  "built_in_tools": ["file_ingest", "document_extract_fields"],
+  "workflow": {
+    "summary": "A watched folder starts a run per file: the file is registered, its values extracted, reviewed beside the document when the extraction is unsure, and sent to the records API.",
+    "definition": {
+      "schema_version": 1,
+      "name": "document-intake",
+      "description": "Reads the values of a document dropped in a watched folder, has a person check the uncertain ones beside the document, and sends the record.",
+      "steps": [
+        { "id": "ingest", "type": "tool", "tool": "file_ingest", "arguments": { "path": "{{vars.file_path}}" } },
+        { "id": "extract", "type": "tool", "tool": "document_extract_fields",
+          "arguments": {
+            "file_id": "{{steps.ingest.output.file_id}}",
+            "json_schema": {
+              "type": "object",
+              "properties": {
+                "document_type": { "type": "string", "description": "What the document is: invoice, purchase order, contract, letter or other." },
+                "issuer": { "type": "string", "description": "Who issued or wrote the document." },
+                "reference": { "type": "string", "description": "The document's number or reference, as written." },
+                "date": { "type": "string", "description": "The date written on the document, as YYYY-MM-DD." },
+                "total": { "type": "number", "description": "The total amount, when the document has one." },
+                "currency": { "type": "string", "description": "The currency of the total, as an ISO 4217 code." }
+              }
+            }
+          },
+          "timeout_seconds": 600,
+          "retry": { "max_attempts": 2, "delay_seconds": 10 } },
+        { "id": "review", "type": "approval",
+          "message": "Do these values match {{vars.file_name}}?\n\n{{steps.extract.output.json}}",
+          "document": "{{vars.file_path}}",
+          "approve_when": "not steps.extract.output.human_verification_required" },
+        { "id": "send", "type": "tool", "tool": "records_create",
+          "arguments": { "document": "{{vars.file_name}}", "fields": "{{steps.extract.output.json}}" } }
+      ],
+      "output": "{{steps.send.output}}"
+    },
+    "sample": "Process the file",
+    "start": {
+      "kind": "watch",
+      "description": "A folder inside the directories open to the server; every document dropped in it starts one run."
+    }
+  }
+}

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net8.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="LM-Kit.NET" Version="2026.12.1" />
+		<PackageReference Include="LM-Kit.NET.Backend.Cuda13.Windows" Version="2026.12.1" />
+	</ItemGroup>
+
+	<!-- The recipes LM-Kit One installs, read as they are: one definition for the server and this sample. -->
+	<ItemGroup>
+		<None Update="recipes\helpdesk.json" CopyToOutputDirectory="PreserveNewest" />
+		<None Update="recipes\crm.json" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+</Project>

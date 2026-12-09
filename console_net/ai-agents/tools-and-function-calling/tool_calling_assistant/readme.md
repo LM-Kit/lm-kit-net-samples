@@ -21,6 +21,8 @@ A demo for multi-turn conversations with custom tool calling using LM-Kit.NET. E
 
 ## Usage
 
+Select **9** for OpenBMB MiniCPM5 15B-A2.5B (`minicpm5:15b-a2.5b`). Ask for a unit conversion to see the assistant invoke a registered tool and use the result in its answer.
+
 1. Run the application
 2. Select a language model
 3. Chat with the assistant and ask it to use the available tools

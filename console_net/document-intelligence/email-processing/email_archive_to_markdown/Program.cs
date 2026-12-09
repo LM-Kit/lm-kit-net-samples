@@ -17,7 +17,7 @@ namespace email_archive_to_markdown
             WriteHeader();
 
             Console.WriteLine("Loading paddleocr-vl-1.8:0.9b (used for embedded scans / attachments) ...");
-            using LM ocrModel = OcrSampleModel.Load(OcrSampleModel.PaddleOcrId,
+            using LM ocrModel = LM.LoadFromModelID("paddleocr-vl-1.8:0.9b",
                 downloadingProgress: OnDownloadProgress,
                 loadingProgress: OnLoadProgress);
             Console.WriteLine();

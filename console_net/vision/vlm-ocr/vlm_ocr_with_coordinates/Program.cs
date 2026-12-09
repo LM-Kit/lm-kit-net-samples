@@ -20,10 +20,12 @@ namespace vlm_ocr_with_coordinates
         // This list will grow as more engines add bounding-box capabilities.
         private static readonly (string ModelId, string Label)[] SupportedModels =
         [
-            (OcrSampleModel.PaddleOcrId, "PaddlePaddle PaddleOCR VL 1.8 0.9B  (~1 GB VRAM) - text-line spotting"),
+            ("paddleocr-vl-1.8:0.9b", "PaddlePaddle PaddleOCR VL 1.8 0.9B  (~1 GB VRAM) - text-line spotting"),
             ("infinity-parser2-flash", "INF Tech Infinity-Parser2 Flash 2B  (~2 GB VRAM) - full layout analysis"),
             ("lightonocr-3:0.8b", "LightOn LightOnOCR 3 0.8B           (~2 GB VRAM) - full layout analysis, image descriptions, chart data"),
-            ("lightonocr-3:4b", "LightOn LightOnOCR 3 4B             (~5 GB VRAM) - full layout analysis, image descriptions, chart data")
+            ("lightonocr-3:4b", "LightOn LightOnOCR 3 4B             (~5 GB VRAM) - full layout analysis, image descriptions, chart data"),
+            ("granite-docling-v2:500m", "IBM Granite Docling V2 500M (~0.46 GB weights) - full layout analysis"),
+            ("granite-docling-v2:2b", "IBM Granite Docling V2 2B (~1.7 GB weights) - full layout analysis")
         ];
 
         private static void Main(string[] args)
@@ -46,7 +48,7 @@ namespace vlm_ocr_with_coordinates
             LM model = LoadModel(input);
 
             // Each engine exposes its native level of spatial understanding.
-            // Layout-analysis models (Infinity-Parser2, LightOnOCR-3) locate and classify
+            // Layout-analysis models (Infinity-Parser2, LightOnOCR 3, Granite Docling V2) locate and classify
             // block-level regions (title, text, table, formula, figure, ...);
             // spotting models (PaddleOCR-VL) locate individual text lines.
             // Pick the richest intent the model supports.
@@ -450,7 +452,7 @@ namespace vlm_ocr_with_coordinates
                 index >= 0 &&
                 index < SupportedModels.Length)
             {
-                return OcrSampleModel.Load(
+                return LM.LoadFromModelID(
                     SupportedModels[index].ModelId,
                     downloadingProgress: OnDownloadProgress,
                     loadingProgress: OnLoadProgress);

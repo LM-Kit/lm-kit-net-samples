@@ -276,7 +276,7 @@ namespace ocr_demo
             string input = Console.ReadLine()?.Trim() ?? "1";
             string? modelId = input switch
             {
-                "1" => OcrSampleModel.PaddleOcrId,
+                "1" => "paddleocr-vl-1.8:0.9b",
                 "2" => "glm-ocr",
                 "3" => "lightonocr-3:0.8b",
                 "4" => "lightonocr-3:4b",
@@ -284,13 +284,13 @@ namespace ocr_demo
             };
             if (modelId != null)
             {
-                return OcrSampleModel.Load(modelId, downloadingProgress: OnDownloadProgress, loadingProgress: OnLoadProgress);
+                return LM.LoadFromModelID(modelId, downloadingProgress: OnDownloadProgress, loadingProgress: OnLoadProgress);
             }
             if (Uri.TryCreate(input.Trim('"'), UriKind.Absolute, out Uri? uri))
             {
                 return new LM(uri, downloadingProgress: OnDownloadProgress, loadingProgress: OnLoadProgress);
             }
-            return OcrSampleModel.Load(input, downloadingProgress: OnDownloadProgress, loadingProgress: OnLoadProgress);
+            return LM.LoadFromModelID(input, downloadingProgress: OnDownloadProgress, loadingProgress: OnLoadProgress);
         }
 
         static string CsvEscape(string s)

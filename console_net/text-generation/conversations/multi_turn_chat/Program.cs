@@ -9,8 +9,6 @@ namespace multi_turn_chat
     internal class Program
     {
         static bool _isDownloading;
-        static readonly ModelCard QwenMoe = ModelCard.GetPredefinedModelCardByModelID("qwen4:35b-a3b")
-            ?? ModelCard.GetPredefinedModelCardByModelID("qwen3.6:35b-a3b");
 
         static void Main(string[] args)
         {
@@ -26,7 +24,7 @@ namespace multi_turn_chat
             Console.WriteLine("  4 - OpenAI GPT OSS 20B           (~16 GB VRAM)");
             Console.WriteLine("  5 - Z.ai GLM 4.7 Flash 30B      (~18 GB VRAM)");
             Console.WriteLine("  6 - Alibaba Qwen 3.8 27B         (~18 GB VRAM)");
-            Console.WriteLine($"  7 - {QwenMoe.ModelName} ({QwenMoe.FileSize / (double)(1L << 30):0.#} GiB archive)");
+            Console.WriteLine("  7 - Alibaba Qwen4 35B-A3B     (~32 GiB weights)");
             Console.WriteLine("  8 - Google Gemma 4 26B-A4B       (~18 GB VRAM)");
             Console.Write("\n  Or enter a custom model URI\n\n> ");
 
@@ -130,7 +128,7 @@ namespace multi_turn_chat
                 "4" => "gptoss:20b",
                 "5" => "glm4.7-flash",
                 "6" => "qwen3.8:27b",
-                "7" => QwenMoe.ModelID,
+                "7" => "qwen4:35b-a3b",
                 "8" => "gemma4:26b-a4b",
                 _ => null
             };

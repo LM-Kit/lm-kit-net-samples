@@ -212,7 +212,7 @@ namespace document_to_markdown
             Console.WriteLine("  7 - Alibaba Qwen 3.5 9B        (~7 GB VRAM)");
             Console.WriteLine("  8 - Google Gemma 4 E4B         (~6 GB VRAM)");
             Console.WriteLine("  9 - Alibaba Qwen 3.8 27B       (~18 GB VRAM)");
-            Console.WriteLine(" 10 - Alibaba Qwen 3.6 35B-A3B   (~22 GB VRAM)");
+            Console.WriteLine(" 10 - Alibaba Qwen4 35B-A3B   (~32 GiB weights)");
             Console.WriteLine(" 11 - Mistral Ministral 3 8B     (~6.5 GB VRAM)");
             Console.WriteLine(" 12 - Google Gemma 4 26B-A4B     (~18 GB VRAM)");
             Console.Write("\nOther entry: A custom model URI\n\n> ");
@@ -231,7 +231,7 @@ namespace document_to_markdown
                 "7" => "qwen3.5:9b",
                 "8" => "gemma4:e4b",
                 "9" => "qwen3.8:27b",
-                "10" => "qwen3.6:35b-a3b",
+                "10" => "qwen4:35b-a3b",
                 "11" => "ministral3:8b",
                 "12" => "gemma4:26b-a4b",
                 _ => null

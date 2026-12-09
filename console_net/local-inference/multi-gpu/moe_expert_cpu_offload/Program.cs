@@ -82,19 +82,17 @@ namespace moe_expert_cpu_offload
             Console.WriteLine();
             Console.WriteLine("Pick an MoE model (or any model with `_exps.weight` tensors):");
             Console.WriteLine("  1  gptoss:20b           (GPT-OSS 20B MoE)");
-            Console.WriteLine("  2  qwen3.6:35b-a3b      (Qwen 3.6 35B-A3B MoE)");
-            Console.WriteLine("  3  qwen3.5:35b-a3b      (Qwen 3.5 35B-A3B MoE)");
-            Console.WriteLine("  4  gemma4:26b-a4b       (Gemma 4 26B-A4B MoE)");
-            Console.WriteLine("  5  glm4.7-flash         (GLM 4.7 Flash MoE)");
+            Console.WriteLine("  2  qwen4:35b-a3b        (Qwen4 35B-A3B MoE)");
+            Console.WriteLine("  3  gemma4:26b-a4b       (Gemma 4 26B-A4B MoE)");
+            Console.WriteLine("  4  glm4.7-flash         (GLM 4.7 Flash MoE)");
             Console.Write("Or type a custom modelId\n> ");
             string input = Console.ReadLine()?.Trim() ?? "";
             string modelId = input switch
             {
                 "" or "1" => "gptoss:20b",
-                "2" => "qwen3.6:35b-a3b",
-                "3" => "qwen3.5:35b-a3b",
-                "4" => "gemma4:26b-a4b",
-                "5" => "glm4.7-flash",
+                "2" => "qwen4:35b-a3b",
+                "3" => "gemma4:26b-a4b",
+                "4" => "glm4.7-flash",
                 _ => input,
             };
 

@@ -14,8 +14,6 @@ namespace multi_turn_chat_with_vision
     internal class Program
     {
         private static bool _isDownloading;
-        private static readonly ModelCard QwenMoe = ModelCard.GetPredefinedModelCardByModelID("qwen4:35b-a3b")
-            ?? ModelCard.GetPredefinedModelCardByModelID("qwen3.6:35b-a3b");
 
         /// <summary>
         /// Callback for model download progress reporting.
@@ -74,7 +72,7 @@ namespace multi_turn_chat_with_vision
             Console.WriteLine("  9 - Mistral Ministral 3 14B    (~12 GB VRAM)");
             Console.WriteLine(" 10 - Mistral Devstral Small 2   (~16 GB VRAM)");
             Console.WriteLine(" 11 - Alibaba Qwen 3.8 27B       (~18 GB VRAM)");
-            Console.WriteLine($" 12 - {QwenMoe.ModelName} ({QwenMoe.FileSize / (double)(1L << 30):0.#} GiB archive)");
+            Console.WriteLine(" 12 - Alibaba Qwen4 35B-A3B   (~32 GiB weights)");
             Console.WriteLine(" 13 - Google Gemma 4 26B-A4B     (~18 GB VRAM)");
             Console.WriteLine("\n  Or enter a custom model URI\n");
             Console.Write("> ");
@@ -206,7 +204,7 @@ namespace multi_turn_chat_with_vision
                 "9" => "ministral3:14b",
                 "10" => "devstral-small2",
                 "11" => "qwen3.8:27b",
-                "12" => QwenMoe.ModelID,
+                "12" => "qwen4:35b-a3b",
                 "13" => "gemma4:26b-a4b",
                 _ => null
             };

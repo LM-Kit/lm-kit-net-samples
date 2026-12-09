@@ -24,4 +24,4 @@ The demo prompts for the model choice (Qwen 3.5 2B by default for speed), then f
 
 ## Where this fits
 
-Compliance and discovery teams don't want a per-document entity dump — they want a *registry*: which entities recur across the corpus, where each occurrence came from, and how confident the model was. Folder mode produces exactly that, with the proper dedup ("Acme Corp" / "Acme Corp." / "ACME CORP" collapse to one row) and a full per-document audit trail.
+Compliance and discovery teams don't want a per-document entity dump; they want a *registry*: which entities recur across the corpus, where each occurrence came from, and how confident the model was. Folder mode produces exactly that, with the proper dedup ("Acme Corp" / "Acme Corp." / "ACME CORP" collapse to one row) and a full per-document audit trail.

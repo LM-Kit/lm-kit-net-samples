@@ -92,7 +92,7 @@ namespace encrypted_model_loading
 
             string modelId = input switch
             {
-                "2" => "phi4-mini:3.8b",
+                "2" => "phi4-mini",
                 "3" => "qwen3.5:4b",
                 _   => "gemma3:270m",
             };

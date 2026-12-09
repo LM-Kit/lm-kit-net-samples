@@ -26,4 +26,4 @@ The demo prompts for the model choice (Qwen 3.5 9B by default), then for the mod
 
 ## Where this fits
 
-Editorial workflows don't want a black-box "fix it all" pass — they want to see what the model changed, on which files, and prioritise the worst-edited files for human review. The folder mode produces exactly that artefact set: corrected copies, per-file diffs, and a sortable summary.
+Editorial workflows don't want a black-box "fix it all" pass; they want to see what the model changed, on which files, and prioritise the worst-edited files for human review. The folder mode produces exactly that artefact set: corrected copies, per-file diffs, and a sortable summary.

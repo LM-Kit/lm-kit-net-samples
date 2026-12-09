@@ -1,0 +1,67 @@
+{
+  "id": "escalation",
+  "title": "Account escalation",
+  "summary": "When a ticket is escalated, the customer's account is briefed from the helpdesk and the CRM, the brief is logged and emailed, and an unresolved case goes to a person after two days.",
+  "inputs": [],
+  "tools": [],
+  "built_in_tools": ["helpdesk_get_ticket", "crm_find_customer", "crm_log_activity", "smtp_send"],
+  "workflow": {
+    "summary": "Reads the escalated ticket and the customer's CRM record, writes a brief, logs it on the account and emails it once a person approves, then waits for the ticket to be resolved; past two days, a person takes it over.",
+    "agents": [
+      {
+        "name": "escalation-brief",
+        "description": "Writes the brief of an escalated ticket for the customer's account manager.",
+        "system": "You brief an account manager on an escalated support ticket. You are given the ticket and the customer's CRM record. Write three to five sentences: who the customer is, what went wrong in their words, what was already done, and what the account manager should do next. Then rate how urgent it is for the account."
+      }
+    ],
+    "definition": {
+      "schema_version": 1,
+      "name": "account-escalation",
+      "description": "Briefs the account manager of an escalated ticket, logs the brief in the CRM, and hands an unresolved case to a person after two days.",
+      "input_schema": {
+        "type": "object",
+        "required": ["ticket_id", "customer_email", "account_manager_email"],
+        "properties": {
+          "ticket_id": { "type": "string", "description": "The escalated ticket's id in the helpdesk." },
+          "customer_email": { "type": "string", "description": "The customer's email address, as the CRM knows it." },
+          "account_manager_email": { "type": "string", "description": "Who receives the brief." }
+        }
+      },
+      "steps": [
+        { "id": "ticket", "type": "tool", "tool": "helpdesk_get_ticket", "arguments": { "ticket_id": "{{input.ticket_id}}" },
+          "timeout_seconds": 30, "retry": { "max_attempts": 3, "delay_seconds": 5 } },
+        { "id": "customer", "type": "tool", "tool": "crm_find_customer", "arguments": { "email": "{{input.customer_email}}" },
+          "timeout_seconds": 30, "retry": { "max_attempts": 3, "delay_seconds": 5 } },
+        { "id": "brief", "type": "agent", "agent": "escalation-brief",
+          "input": "Ticket:\n{{steps.ticket.output}}\n\nCustomer record:\n{{steps.customer.output}}",
+          "output_schema": {
+            "type": "object",
+            "required": ["brief", "urgency"],
+            "properties": {
+              "brief": { "type": "string" },
+              "urgency": { "type": "string", "enum": ["low", "normal", "high"] }
+            }
+          },
+          "timeout_seconds": 300 },
+        { "id": "log", "type": "tool", "tool": "crm_log_activity",
+          "arguments": { "customer_id": "{{steps.customer.output.id}}", "type": "note", "summary": "{{steps.brief.output.brief}}" } },
+        { "id": "notify", "type": "tool", "tool": "smtp_send",
+          "arguments": { "to": "{{input.account_manager_email}}", "subject": "Escalated ticket {{input.ticket_id}} ({{steps.brief.output.urgency}})", "body": "{{steps.brief.output.brief}}" } },
+        { "id": "resolved", "type": "wait_for_event", "event": "ticket-resolved", "correlation": "{{input.ticket_id}}",
+          "timeout_seconds": 172800,
+          "on_error": { "then": "continue",
+            "steps": [
+              { "id": "unresolved", "type": "handoff", "reason": "Ticket {{input.ticket_id}} is still unresolved two days after its escalation.",
+                "summary": "{{steps.brief.output.brief}}" }
+            ] } }
+      ],
+      "output": "{{steps.brief.output.brief}}"
+    },
+    "sample": "{\"ticket_id\": \"48213\", \"customer_email\": \"jordan@northwind.example\", \"account_manager_email\": \"accounts@example.com\"}",
+    "start": {
+      "kind": "trigger",
+      "description": "Your helpdesk calls the trigger's URL when a ticket is escalated, with the ticket id, the customer's email and the account manager's. Deliver ticket-resolved with the ticket id as correlation when it is resolved. It uses the Helpdesk and CRM recipes' tools: install those first.",
+      "input": "{{body}}"
+    }
+  }
+}

@@ -42,13 +42,19 @@ namespace vlm_ocr
             Console.WriteLine("9 - Alibaba Qwen 3.5 9B                 (~7 GB VRAM)");
             Console.WriteLine("10 - Google Gemma 4 E4B                    (~6 GB VRAM)");
             Console.WriteLine("11 - Alibaba Qwen 3.8 27B                 (~18 GB VRAM)");
-            Console.WriteLine("12 - Alibaba Qwen 3.6 35B-A3B             (~22 GB VRAM)");
+            Console.WriteLine("12 - Alibaba Qwen4 35B-A3B             (~32 GiB weights)");
             Console.WriteLine("13 - Mistral Ministral 3 8B               (~6.5 GB VRAM)");
             Console.WriteLine("14 - Google Gemma 4 26B-A4B               (~18 GB VRAM)");
+            Console.WriteLine("15 - IBM Granite Docling V2 500M          (~0.46 GB weights)");
+            Console.WriteLine("16 - IBM Granite Docling V2 2B             (~1.7 GB weights)");
             Console.Write("\nOther entry: A custom model URI\n\n> ");
 
             string input = Console.ReadLine()?.Trim() ?? "0";
             LM model = LoadModel(input);
+            IReadOnlyList<VlmOcrIntent> supportedIntents = VlmOcr.GetSupportedIntents(model);
+            var availableIntents = OcrIntents
+                .Where(option => option.Intent == VlmOcrIntent.Undefined || supportedIntents.Contains(option.Intent))
+                .ToArray();
 
             Console.Clear();
             Console.ForegroundColor = ConsoleColor.Cyan;
@@ -92,7 +98,7 @@ namespace vlm_ocr
                     }
                 }
 
-                VlmOcrIntent selectedIntent = SelectIntent();
+                VlmOcrIntent selectedIntent = SelectIntent(availableIntents);
                 VlmOcr ocr = new VlmOcr(model, selectedIntent);
 
                 for (int pageIndex = 0; pageIndex < attachment.PageCount; pageIndex++)
@@ -105,7 +111,7 @@ namespace vlm_ocr
                     var result = ocr.Run(attachment, pageIndex);
                     sw.Stop();
 
-                    Console.WriteLine(result.PageElement.Text);
+                    Console.WriteLine(result.NormalizedText);
 
                     double elapsedSeconds = sw.Elapsed.TotalSeconds;
 
@@ -143,16 +149,16 @@ namespace vlm_ocr
             }
         }
 
-        private static VlmOcrIntent SelectIntent()
+        private static VlmOcrIntent SelectIntent((VlmOcrIntent Intent, string Description)[] availableIntents)
         {
             Console.ForegroundColor = ConsoleColor.Yellow;
             Console.WriteLine("Select OCR intent:\n");
             Console.ResetColor();
 
-            for (int i = 0; i < OcrIntents.Length; i++)
+            for (int i = 0; i < availableIntents.Length; i++)
             {
                 string marker = i == 0 ? " (default)" : "";
-                Console.WriteLine($"  {i} - {OcrIntents[i].Description}{marker}");
+                Console.WriteLine($"  {i} - {availableIntents[i].Description}{marker}");
             }
 
             Console.Write("\n> ");
@@ -160,25 +166,25 @@ namespace vlm_ocr
 
             if (int.TryParse(modeInput, out int index) &&
                 index >= 0 &&
-                index < OcrIntents.Length)
+                index < availableIntents.Length)
             {
                 Console.ForegroundColor = ConsoleColor.DarkGray;
-                Console.WriteLine($"Using intent: {OcrIntents[index].Intent}");
+                Console.WriteLine($"Using intent: {availableIntents[index].Intent}");
                 Console.ResetColor();
-                return OcrIntents[index].Intent;
+                return availableIntents[index].Intent;
             }
 
             Console.ForegroundColor = ConsoleColor.DarkGray;
-            Console.WriteLine($"Using default intent: {OcrIntents[0].Intent}");
+            Console.WriteLine($"Using default intent: {availableIntents[0].Intent}");
             Console.ResetColor();
-            return OcrIntents[0].Intent;
+            return availableIntents[0].Intent;
         }
 
         private static LM LoadModel(string input)
         {
             string? modelId = input switch
             {
-                "0" => OcrSampleModel.PaddleOcrId,
+                "0" => "paddleocr-vl-1.8:0.9b",
                 "1" => "glm-ocr",
                 "2" => "lightonocr-3:0.8b",
                 "3" => "lightonocr-3:4b",
@@ -190,15 +196,17 @@ namespace vlm_ocr
                 "9" => "qwen3.5:9b",
                 "10" => "gemma4:e4b",
                 "11" => "qwen3.8:27b",
-                "12" => "qwen3.6:35b-a3b",
+                "12" => "qwen4:35b-a3b",
                 "13" => "ministral3:8b",
                 "14" => "gemma4:26b-a4b",
+                "15" => "granite-docling-v2:500m",
+                "16" => "granite-docling-v2:2b",
                 _ => null
             };
 
             if (modelId != null)
             {
-                return OcrSampleModel.Load(
+                return LM.LoadFromModelID(
                     modelId,
                     downloadingProgress: OnDownloadProgress,
                     loadingProgress: OnLoadProgress);

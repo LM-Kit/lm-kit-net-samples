@@ -1,6 +1,6 @@
 using LMKit.Media.Image;
 using LMKit.Model;
-using LMKit.Segmentation;
+using LMKit.Vision;
 using System.Diagnostics;
 using System.Text;
 

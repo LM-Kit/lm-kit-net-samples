@@ -4,12 +4,12 @@ Interactive console app that detects PII spans in text files and writes position
 
 ## What it shows
 
-- `PiiExtraction.Extract(attachment | text)` returning entities with `Occurrences[].StartIndex` / `.EndIndex` — position-accurate spans, not string-replace approximation.
+- `PiiExtraction.Extract(attachment | text)` returning entities with `Occurrences[].StartIndex` / `.EndIndex`: position-accurate spans, not string-replace approximation.
 - Overlap resolution: longest span wins, then highest confidence on ties.
 - Three redaction modes, chosen at runtime:
-  - **mask** — `"John Smith"` → `"**** *****"` (preserves shape).
-  - **label** — `"John Smith"` → `"[PERSON]"`.
-  - **hash** — `"John Smith"` → `"[PERSON#a1b2c3]"` (stable per value).
+  - **mask**: `"John Smith"` → `"**** *****"` (preserves shape).
+  - **label**: `"John Smith"` → `"[PERSON]"`.
+  - **hash**: `"John Smith"` → `"[PERSON#a1b2c3]"` (stable per value).
 - Three interactive modes from a menu:
   - **Live**: paste text, see detected spans + redacted output.
   - **File**: redact one text file; companion `_audit.csv` next to the output.

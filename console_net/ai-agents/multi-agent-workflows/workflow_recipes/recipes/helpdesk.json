@@ -1,0 +1,127 @@
+{
+  "id": "helpdesk",
+  "title": "Helpdesk",
+  "summary": "Your support agent files a ticket when a person must take over, adds what the customer said, and escalates the urgent ones.",
+  "inputs": [
+    { "name": "base_url", "label": "Helpdesk API URL", "help": "The address of the helpdesk's REST API, without a trailing slash; the tools call /tickets beneath it.", "placeholder": "https://helpdesk.example.com/api/v2" },
+    { "name": "authorization", "label": "Authorization header", "help": "What the helpdesk expects in the Authorization header: a bearer token, or Basic and the encoded key. Sealed in the store and never shown again.", "placeholder": "Bearer ...", "secret": true }
+  ],
+  "tools": [
+    {
+      "name": "helpdesk_get_ticket",
+      "description": "Reads one helpdesk ticket by its id: subject, status, priority and requester.",
+      "method": "GET",
+      "url": "{{base_url}}/tickets/{ticket_id}",
+      "headers": { "Authorization": "{{authorization}}" },
+      "input_schema": { "type": "object", "properties": { "ticket_id": { "type": "string", "description": "The ticket id." } }, "required": ["ticket_id"] }
+    },
+    {
+      "name": "helpdesk_create_ticket",
+      "description": "Opens a helpdesk ticket for a customer request a person must follow up, and returns its id. Use it when the conversation is handed to a person.",
+      "method": "POST",
+      "url": "{{base_url}}/tickets",
+      "headers": { "Authorization": "{{authorization}}" },
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "subject": { "type": "string", "description": "One line naming the request." },
+          "description": { "type": "string", "description": "What the customer asked and said, in their words where it matters." },
+          "requester_email": { "type": "string", "description": "The customer's email address, when they gave it." },
+          "priority": { "type": "string", "enum": ["low", "normal", "high", "urgent"], "description": "urgent for legal or safety matters, high for an upset customer, normal otherwise." }
+        },
+        "required": ["subject", "description", "priority"]
+      }
+    },
+    {
+      "name": "helpdesk_add_note",
+      "description": "Adds a note to a helpdesk ticket: what the customer added, or what was already tried.",
+      "method": "POST",
+      "url": "{{base_url}}/tickets/{ticket_id}/notes",
+      "headers": { "Authorization": "{{authorization}}" },
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "ticket_id": { "type": "string", "description": "The ticket id." },
+          "body": { "type": "string", "description": "The note." }
+        },
+        "required": ["ticket_id", "body"]
+      },
+      "parameter_locations": { "body": "body" }
+    },
+    {
+      "name": "helpdesk_escalate_ticket",
+      "description": "Escalates a helpdesk ticket to the team on call, with the reason. Use it for legal threats, safety problems and customers who report a repeated failure.",
+      "method": "POST",
+      "url": "{{base_url}}/tickets/{ticket_id}/escalate",
+      "headers": { "Authorization": "{{authorization}}" },
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "ticket_id": { "type": "string", "description": "The ticket id." },
+          "reason": { "type": "string", "description": "Why the ticket needs the team on call now." }
+        },
+        "required": ["ticket_id", "reason"]
+      }
+    }
+  ],
+  "agent": {
+    "name": "helpdesk-support",
+    "blueprint": "customer-support",
+    "description": "Answers customers from the help center and files, annotates and escalates helpdesk tickets when a person must take over.",
+    "instructions": "When a person must take over, open a helpdesk ticket with helpdesk_create_ticket before you reply, and tell the customer its id. When the reason is legal or safety, escalate that ticket with helpdesk_escalate_ticket. When the customer adds something about an existing ticket, add it with helpdesk_add_note. A ticket call waits for a person to approve it: say the ticket is being filed, never that it was, until the call returns its id.",
+    "tools": ["helpdesk_get_ticket", "helpdesk_create_ticket", "helpdesk_add_note", "helpdesk_escalate_ticket"],
+    "max_tool_calls": 6
+  },
+  "workflow": {
+    "summary": "Each new ticket gets a reply drafted from the help center; a person approves it before it is posted, and a ticket that needs a person is escalated to the team on call.",
+    "agents": [
+      {
+        "name": "helpdesk-reply",
+        "blueprint": "customer-support",
+        "description": "Drafts the reply to a helpdesk ticket from the help center, and says when a person must take it.",
+        "instructions": "You answer a ticket that is already open in the helpdesk: never offer to open one. Write the reply as it will be posted on the ticket."
+      }
+    ],
+    "definition": {
+      "schema_version": 1,
+      "name": "helpdesk-ticket-intake",
+      "description": "Drafts the reply to a new helpdesk ticket, posts it once a person approves, and escalates a ticket that needs a person.",
+      "input_schema": {
+        "type": "object",
+        "required": ["ticket_id", "subject", "message"],
+        "properties": {
+          "ticket_id": { "type": "string", "description": "The ticket id in the helpdesk." },
+          "subject": { "type": "string", "description": "The ticket's subject." },
+          "message": { "type": "string", "description": "What the customer wrote." }
+        }
+      },
+      "steps": [
+        { "id": "answer", "type": "agent", "agent": "helpdesk-reply",
+          "input": "Ticket {{input.ticket_id}}\nSubject: {{input.subject}}\n\n{{input.message}}",
+          "timeout_seconds": 300,
+          "retry": { "max_attempts": 2, "delay_seconds": 5 } },
+        { "id": "route", "type": "condition",
+          "branches": [
+            { "when": "steps.answer.output.needs_human",
+              "steps": [
+                { "id": "escalate", "type": "tool", "tool": "helpdesk_escalate_ticket",
+                  "arguments": { "ticket_id": "{{input.ticket_id}}", "reason": "{{steps.answer.output.handoff_reason}}: {{input.subject}}" } },
+                { "id": "assign", "type": "handoff", "reason": "Ticket {{input.ticket_id}} needs a person ({{steps.answer.output.handoff_reason}}).",
+                  "summary": "{{input.subject}}\n\nSuggested reply:\n{{steps.answer.output.reply}}" }
+              ] }
+          ],
+          "else": [
+            { "id": "post", "type": "tool", "tool": "helpdesk_add_note",
+              "arguments": { "ticket_id": "{{input.ticket_id}}", "body": "{{steps.answer.output.reply}}" } }
+          ] }
+      ],
+      "output": "{{steps.answer.output.reply}}"
+    },
+    "sample": "{\"ticket_id\": \"48213\", \"subject\": \"Charged twice\", \"message\": \"Hello, my card was charged twice for order 7731 this morning. Can you refund one of the two charges?\"}",
+    "start": {
+      "kind": "trigger",
+      "description": "Your helpdesk calls the trigger's URL when a ticket is created, with the ticket as the body.",
+      "input": "{{body}}"
+    }
+  }
+}

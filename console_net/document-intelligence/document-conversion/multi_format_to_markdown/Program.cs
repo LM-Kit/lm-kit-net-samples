@@ -17,7 +17,7 @@ namespace multi_format_to_markdown
             WriteHeader();
 
             Console.WriteLine("Loading paddleocr-vl-1.8:0.9b (used for scanned / image pages) ...");
-            using LM ocrModel = OcrSampleModel.Load(OcrSampleModel.PaddleOcrId,
+            using LM ocrModel = LM.LoadFromModelID("paddleocr-vl-1.8:0.9b",
                 downloadingProgress: OnDownloadProgress,
                 loadingProgress: OnLoadProgress);
             Console.WriteLine();

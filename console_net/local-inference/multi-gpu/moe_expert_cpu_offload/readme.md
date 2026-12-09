@@ -22,7 +22,7 @@ cd console_net/local-inference/multi-gpu/moe_expert_cpu_offload
 dotnet run
 ```
 
-No command-line arguments. Model picker offers gptoss:20b, qwen3.6:35b-a3b, qwen3.5:35b-a3b, gemma4:26b-a4b, glm4.7-flash, or any custom id.
+No command-line arguments. Model picker offers gptoss:20b, qwen4:35b-a3b, gemma4:26b-a4b, glm4.7-flash, or any custom id.
 
 ## Where this fits
 

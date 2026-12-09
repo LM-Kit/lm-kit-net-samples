@@ -1,0 +1,43 @@
+{
+  "id": "crm",
+  "title": "CRM",
+  "summary": "An assistant that finds a customer's account in your CRM and logs a call, a meeting or a note on it.",
+  "inputs": [
+    { "name": "base_url", "label": "CRM API URL", "help": "The address of the CRM's REST API, without a trailing slash; the tools call /customers beneath it.", "placeholder": "https://crm.example.com/api" },
+    { "name": "authorization", "label": "Authorization header", "help": "What the CRM expects in the Authorization header, usually a bearer token. Sealed in the store and never shown again.", "placeholder": "Bearer ...", "secret": true }
+  ],
+  "tools": [
+    {
+      "name": "crm_find_customer",
+      "description": "Finds a customer of the CRM by email address and returns their account: id, name, plan and owner.",
+      "method": "GET",
+      "url": "{{base_url}}/customers",
+      "headers": { "Authorization": "{{authorization}}" },
+      "input_schema": { "type": "object", "properties": { "email": { "type": "string", "description": "The customer's email address." } }, "required": ["email"] },
+      "parameter_locations": { "email": "query" }
+    },
+    {
+      "name": "crm_log_activity",
+      "description": "Logs an activity on a customer's account in the CRM: a call, a meeting or a note, with a short summary.",
+      "method": "POST",
+      "url": "{{base_url}}/customers/{customer_id}/activities",
+      "headers": { "Authorization": "{{authorization}}" },
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "customer_id": { "type": "string", "description": "The customer's id, from crm_find_customer." },
+          "type": { "type": "string", "enum": ["call", "meeting", "note"], "description": "What happened." },
+          "summary": { "type": "string", "description": "Two or three sentences: what was discussed and what comes next." }
+        },
+        "required": ["customer_id", "type", "summary"]
+      }
+    }
+  ],
+  "agent": {
+    "name": "crm-assistant",
+    "description": "Finds customers in the CRM and logs calls, meetings and notes on their accounts.",
+    "system": "You help the sales and account teams keep the CRM current.\n- Find a customer with crm_find_customer before anything else; when no account matches, say so and ask for another address.\n- Log what the user describes with crm_log_activity, on the account you found, with a plain summary of two or three sentences.\n- A log call waits for a person to approve it: say the activity is being logged, never that it was, until the call returns.\n- Never invent an account, an id or an activity.",
+    "tools": ["crm_find_customer", "crm_log_activity"],
+    "max_tool_calls": 4
+  }
+}

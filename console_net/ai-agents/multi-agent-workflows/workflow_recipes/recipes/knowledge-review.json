@@ -1,0 +1,56 @@
+{
+  "id": "knowledge-review",
+  "title": "Knowledge review",
+  "summary": "Every week, an agent asks your knowledge the questions people ask, and emails the ones it cannot answer to the person who owns the documents.",
+  "inputs": [],
+  "tools": [],
+  "built_in_tools": ["smtp_send"],
+  "agent": {
+    "name": "knowledge-reviewer",
+    "blueprint": "internal-knowledge",
+    "description": "Answers one question from the company documents, citing them, or says the documents do not answer it.",
+    "instructions": "You are checking whether the documents still answer a question people ask. Answer it from the documents alone, citing them; when they do not answer it, say so in one sentence.",
+    "tools": []
+  },
+  "workflow": {
+    "summary": "A schedule asks the reviewer each question; the questions the documents no longer answer are written up and emailed, once a person approves the email.",
+    "agents": [
+      {
+        "name": "knowledge-review-writer",
+        "description": "Writes the weekly knowledge review email from the answers to the review questions.",
+        "system": "Report gaps in the responses supplied below. Use only the review questions in the input. A question is a gap only if its answer states that the documents did not answer it or gives no answer. Copy each such question exactly, one per line, and omit every question with a substantive answer. Do not invent additional questions or recommendations. If every supplied question has a substantive answer, respond exactly: No documentation gaps from these questions."
+      }
+    ],
+    "definition": {
+      "schema_version": 1,
+      "name": "knowledge-weekly-review",
+      "description": "Asks the knowledge the review questions, and emails the gaps to the documents' owner.",
+      "input_schema": {
+        "type": "object",
+        "required": ["questions", "owner_email"],
+        "properties": {
+          "questions": { "type": "array", "items": { "type": "string" }, "description": "The questions people ask, one per item." },
+          "owner_email": { "type": "string", "description": "Who receives the review." }
+        }
+      },
+      "steps": [
+        { "id": "ask", "type": "foreach", "items": "input.questions", "max_concurrency": 2, "on_item_error": "collect",
+          "steps": [
+            { "id": "check", "type": "agent", "agent": "knowledge-reviewer", "input": "{{item}}", "timeout_seconds": 300 }
+          ],
+          "collect": "Question: {{item}}\nAnswer: {{steps.check.output}}" },
+        { "id": "write", "type": "agent", "agent": "knowledge-review-writer",
+          "input": "Review questions and the answers the documents gave:\n\n{{steps.ask.output}}" },
+        { "id": "send", "type": "tool", "tool": "smtp_send",
+          "arguments": { "to": "{{input.owner_email}}", "subject": "Weekly knowledge review", "body": "{{steps.write.output}}" } }
+      ],
+      "output": "{{steps.write.output}}"
+    },
+    "sample": "{\"questions\": [\"How many days of paid leave do new employees get?\", \"Who approves travel above 2,000 EUR?\", \"Where do I file an expense report?\"], \"owner_email\": \"hr-docs@example.com\"}",
+    "start": {
+      "kind": "schedule",
+      "description": "Every Monday at 07:00, on the sample input: replace its questions with yours and its address with the documents' owner.",
+      "cron": "0 7 * * 1"
+    }
+  }
+}

@@ -66,6 +66,6 @@ The demo uses LM-Kit.NET's `TextExtraction` class with a schema of `TextExtracti
 | 4 | Alibaba Qwen 3.5 9B (Recommended) | ~7 GB |
 | 5 | Google Gemma 4 E4B | ~6 GB |
 | 7 | Alibaba Qwen 3.8 27B | ~18 GB |
-| 8 | Alibaba Qwen 3.6 35B-A3B | ~22 GB |
+| 8 | Alibaba Qwen4 35B-A3B | ~32 GiB |
 | 9 | Mistral Ministral 3 8B | ~6.5 GB |
 | 10 | Google Gemma 4 26B-A4B | ~18 GB |
